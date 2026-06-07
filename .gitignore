@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Runtime files created under /tmp on the target host.
+fanctl-sgpu-state.json
+fanctl-sgpu-xorg.conf
+fanctl-sgpu-xorg.log
+fanctl-sgpu-xorg.pid
