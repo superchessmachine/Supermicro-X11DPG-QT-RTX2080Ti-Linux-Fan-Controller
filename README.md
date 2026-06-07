@@ -12,7 +12,7 @@ It does not install packages, create systemd units, create cron jobs, edit
 - Supermicro chassis fans through the local BMC/IPMI runtime interface.
 - NVIDIA GPU fans through `nvidia-settings` using a temporary headless
   `Xorg :99` control display with `Coolbits=4`.
-- NVIDIA GPU target temperature through `nvidia-smi`.
+- NVIDIA GPU target temperature through `nvidia-smi` for stock restore only.
 
 ## Quick Start
 
@@ -33,11 +33,16 @@ runtime state, or start/stop the temporary Xorg control display.
   optimal fan mode and GPU target temp 84 C.
 - `standard`: Supermicro standard fan mode, GPU fans unchanged.
 - `optimal`: Supermicro optimal fan mode, GPU fans unchanged.
-- `heavyio`: Supermicro high-airflow mode, GPU fans fixed at 75%.
-- `cool`: Supermicro high-airflow mode, GPU fans fixed at 85%.
-- `max`: Supermicro full chassis fan mode, GPU fans fixed at 100%.
-- `gpu-cool`: GPU fans fixed at 85%, chassis fans unchanged.
-- `gpu-max`: GPU fans fixed at 100%, chassis fans unchanged.
+- `heavyio`: Supermicro high-airflow mode, GPU fans fixed at 75%, GPU target
+  temp unchanged.
+- `cool`: Supermicro high-airflow mode, GPU fans fixed at 85%, GPU target temp
+  unchanged.
+- `max`: Supermicro full chassis fan mode, GPU fans fixed at 100%, GPU target
+  temp unchanged.
+- `gpu-cool`: GPU fans fixed at 85%, chassis fans and GPU target temp
+  unchanged.
+- `gpu-max`: GPU fans fixed at 100%, chassis fans and GPU target temp
+  unchanged.
 - `case-full`: Supermicro full chassis fan mode only.
 
 Examples:
@@ -54,6 +59,14 @@ Non-default profile commands stay in the foreground during the hold. The script
 snapshots the current BMC fan mode, GPU target temperatures, and GPU fan-control
 state before applying a profile. Timer expiry, Ctrl-C, SSH hangup, or SIGTERM
 restores the previous state.
+
+The high-airflow profiles intentionally do not lower NVIDIA target temperature.
+Lowering target temperature can make the driver report `SW Thermal Slowdown`
+even while the physical fans are running faster. These profiles control fan
+speed directly and leave the target temperature at the machine's current value.
+If a GPU remains above the current target temperature under load, the driver may
+still report real/default-target thermal slowdown; the profiles just avoid
+creating an artificial slowdown by lowering the target.
 
 After a hard power cut or `SIGKILL` during an active hold, run:
 
